@@ -1,0 +1,40 @@
+# Working on Softlock Sorcerer
+
+For anyone, person or coding agent, changing this repository. README.md describes the
+game and its layout; docs/design.md, its design. The tasks are in `Taskfile.yml`.
+
+## The project
+
+A standalone game for the desktop (Qt): a "game" that does not like you. Free and
+offline-only: no accounts, servers or tracking.
+
+- `src/softlocksorcerer/`: the game. Everything but `desktop/` (Qt) is toolkit-free;
+  `tests/test_layout.py` checks it.
+- The libraries are alloworld-kits' (`menukit`, `settingskit`, `sketchkit`, `savekit`),
+  pinned by tag. Code general enough for another game goes there, not here: a new kind
+  of screen belongs in menukit, a new kind of setting in settingskit. Don't write what
+  the kits (or a well-known library) already do.
+- The Sorcerer's words live in `words.py`, the colours in `palette.py`.
+
+## Standards (as alloworld-kits and Number Go Up)
+
+- **One module per concern**, under about 400 lines.
+- **Style**: PEP 8 at 99 columns, Google-style docstrings on every public module, class
+  and function. Run `task fix`, then `task check` before every commit: lint, types (the
+  tests too), dead code (vulture, with a checked allow-list), dependencies, bandit, and
+  the tests with coverage (at least 90%).
+- **Suppressions say why**: `# noqa: N802 - Qt's name`.
+- **Data from outside is hostile until checked**: the settings file is read through
+  settingskit's `Sheet.from_dict`, which refuses anything of another shape; test it with
+  something hostile.
+- **No secrets in the repository**.
+- **Tests** for every change, at the level where it can break: the screens and their
+  flow, the settings, the desktop window (Qt offscreen).
+- **Versions** stay below 1.0. A release bumps `pyproject.toml` and
+  `softlocksorcerer.__version__` together; push the tag only when asked.
+
+## Commits
+
+One sensible commit per piece of work: a short summary line, then what changed and why.
+Write the message to a file and use `git commit -F <file>` (on Windows, never a
+PowerShell here-string or a pipe). Asking for a commit includes pushing it.
