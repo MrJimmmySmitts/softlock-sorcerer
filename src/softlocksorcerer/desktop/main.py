@@ -1,7 +1,7 @@
 """Softlock Sorcerer's window: ``python -m softlocksorcerer`` (``--seed N``).
 
 The window is menukit's. The settings are written as they change and applied at once:
-the theme, and full screen.
+the theme, and full screen. Real crashes are logged to ``crashes.log`` beside them.
 """
 
 from __future__ import annotations
@@ -10,13 +10,20 @@ import argparse
 import random
 import sys
 
+from menukit.faults import FaultLog
 from menukit.qt.window import FlowWindow, run
 from settingskit import store
 from settingskit.sheet import Settings
 
 from softlocksorcerer import screens, words
 from softlocksorcerer.palette import THEMES
-from softlocksorcerer.settings import FULL_SCREEN, SHEET, THEME, settings_path
+from softlocksorcerer.settings import (
+    FULL_SCREEN,
+    SHEET,
+    THEME,
+    crash_log_path,
+    settings_path,
+)
 
 SIZE = (1280, 720)
 
@@ -49,7 +56,8 @@ def main(arguments: list[str] | None = None) -> int:
     seed = chosen.seed if chosen.seed is not None else random.randrange(2**31)  # noqa: S311 - a loading bar's look, not a secret  # nosec B311
 
     def make() -> FlowWindow:
-        flow = screens.flow(settings, seed, note=why)
+        log = FaultLog(crash_log_path())
+        flow = screens.flow(settings, seed, note=why, faulted=log)
         windows.append(FlowWindow(words.TITLE, flow, THEMES[str(settings[THEME])], SIZE))
         return windows[-1]
 

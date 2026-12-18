@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -16,7 +17,14 @@ from PySide6.QtWidgets import QApplication
 
 from softlocksorcerer.desktop import main as desktop
 from softlocksorcerer.palette import DAYLIGHT, MIDNIGHT
-from softlocksorcerer.settings import FULL_SCREEN, MUSIC, SHEET, THEME, settings_path
+from softlocksorcerer.settings import (
+    FULL_SCREEN,
+    MUSIC,
+    SHEET,
+    THEME,
+    crash_log_path,
+    settings_path,
+)
 
 
 class DesktopTests(unittest.TestCase):
@@ -57,7 +65,8 @@ class DesktopTests(unittest.TestCase):
 
     def test_a_changed_setting_is_shown_and_written(self) -> None:
         def play(window: FlowWindow) -> None:
-            window.view.step(10.0)  # through the loading
+            for _ in range(40):  # through the loading, a quarter second at a time
+                window.view.step(0.25)
             window.view.flow.key("Down")
             window.view.flow.key("Enter")  # Settings
             window.view.flow.key("Right")  # Theme: Daylight
@@ -82,6 +91,15 @@ class DesktopTests(unittest.TestCase):
         settings_path().write_text(json.dumps(settings.to_dict()))
         _, window = self.run_window([])
         self.assertTrue(window.isFullScreen())
+
+    def test_a_crash_outside_any_screen_is_logged(self) -> None:
+        def play(window: FlowWindow) -> None:
+            error = RuntimeError("a slot broke")
+            sys.excepthook(type(error), error, None)
+
+        self.run_window(["--seed", "4"], play)
+        logged = crash_log_path().read_text(encoding="utf-8")
+        self.assertIn("RuntimeError in outside.event: a slot broke", logged)
 
     def test_apply_ignores_what_the_window_doesnt_show(self) -> None:
         settings = SHEET.defaults()

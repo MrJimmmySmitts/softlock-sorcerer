@@ -11,3 +11,6 @@ PLAY = "Play"
 SETTINGS = "Settings"
 QUIT = "Quit"
 BACK = "Back"
+
+BROKEN = "Even the Sorcerer didn't plan for that."
+TO_TITLE = "Back to the title"

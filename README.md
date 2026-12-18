@@ -21,7 +21,7 @@ With Python 3.11+: `python -m pip install -r requirements/app.txt -e .`, then
 | Change a setting | Left and Right, A and D (Enter steps on) | Click the value's left or right half |
 | Back, or leave | Esc | |
 
-The settings are kept in `settings.json`: `%APPDATA%\SoftlockSorcerer` on Windows,
+The settings are kept in `settings.json`, and any real crash in `crashes.log` beside it: `%APPDATA%\SoftlockSorcerer` on Windows,
 `~/.local/share/softlock-sorcerer` on Linux.
 
 ## Work on it

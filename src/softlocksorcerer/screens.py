@@ -3,16 +3,21 @@
 The game opens on a black loading screen that takes its time (:data:`LOADING_SECONDS`,
 however little there is to load), then the title screen. Play and Quit show the player
 out; Settings opens the settings, where one day the way into the game will hide
-(``extra`` buttons on it).
+(``extra`` buttons on it). A real crash, one nobody planned, is logged and answered with
+:func:`recover`'s screen: never progress, only a way back to the title.
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
+from menukit.faults import Fault
 from menukit.flow import Flow
 from menukit.loading import Line, Loading, fitful
 from menukit.menu import Item, Menu
 from menukit.options import OptionsScreen
-from menukit.screen import Back, Push, Quit
+from menukit.recovery import recovery
+from menukit.screen import Back, Push, Quit, Reset, Screen
 from settingskit.sheet import Settings
 
 from softlocksorcerer import words
@@ -60,8 +65,35 @@ def settings_screen(settings: Settings) -> OptionsScreen:
     return OptionsScreen(words.SETTINGS, settings, back_label=words.BACK)
 
 
-def flow(settings: Settings, seed: int, *, note: str = "") -> Flow:
-    """Return the game's flow: the loading screen over the title, which it goes back to."""
-    made = Flow(title(settings))
+def recover(settings: Settings) -> Callable[[Fault], Screen]:
+    """Return what makes the screen shown after a real crash: back to the title, or quit.
+
+    A real crash is never progress: the way back is the title, afresh (every screen
+    cleared away), and the crash is in the log.
+    """
+
+    def screen(fault: Fault) -> Screen:
+        items = (
+            Item(words.TO_TITLE, lambda: Reset(title(settings))),
+            Item(words.QUIT, Quit),
+        )
+        return recovery(fault, title=words.BROKEN, items=items)
+
+    return screen
+
+
+def flow(
+    settings: Settings,
+    seed: int,
+    *,
+    note: str = "",
+    faulted: Callable[[Fault], None] = lambda _fault: None,
+) -> Flow:
+    """Return the game's flow: the loading screen over the title, which it goes back to.
+
+    Every real crash goes to ``faulted`` (the crash log), and :func:`recover`'s screen
+    takes the broken one's place.
+    """
+    made = Flow(title(settings), faulted=faulted, recover=recover(settings))
     made.apply(Push(loading(seed, note)))
     return made

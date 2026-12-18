@@ -1,14 +1,15 @@
 """Softlock Sorcerer's settings: :data:`SHEET`, kept in :func:`settings_path`.
 
 They're settingskit's: checked as they're read, a damaged file put aside, and written
-each time one changes. The folder is savekit's (``SOFTLOCK_HOME`` to use a throwaway one,
-as ``task preview`` does).
+each time one changes. Real crashes are logged beside them (:func:`crash_log_path`). The
+folder is savekit's (``SOFTLOCK_HOME`` to use a throwaway one, as ``task preview`` does).
 """
 
 from __future__ import annotations
 
 from pathlib import Path
 
+from menukit import faults
 from savekit import place
 from settingskit.options import Choice, Steps, Toggle
 from settingskit.sheet import Sheet
@@ -33,6 +34,16 @@ SHEET = Sheet(
 """What the player can change."""
 
 
+def save_dir() -> Path:
+    """Return the folder the game keeps its files in."""
+    return place.save_dir("SOFTLOCK_HOME", "SoftlockSorcerer", "softlock-sorcerer")
+
+
 def settings_path() -> Path:
     """Return the file the settings are kept in."""
-    return place.save_dir("SOFTLOCK_HOME", "SoftlockSorcerer", "softlock-sorcerer") / NAME
+    return save_dir() / NAME
+
+
+def crash_log_path() -> Path:
+    """Return the file real crashes are logged in (menukit's), beside the settings."""
+    return save_dir() / faults.NAME

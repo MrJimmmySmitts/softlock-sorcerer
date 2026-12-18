@@ -36,10 +36,12 @@ class FlowTests(unittest.TestCase):
     def test_it_loads_for_a_while_then_shows_the_title(self) -> None:
         flow = screens.flow(SHEET.defaults(), 3)
         self.assertIsInstance(flow.screen, Loading)
-        flow.tick(screens.LOADING_SECONDS - 0.5)
+        for _ in range(int((screens.LOADING_SECONDS - 0.5) * 10)):
+            flow.tick(0.1)
         flow.key("Enter")  # no hurrying it
         self.assertIsInstance(flow.screen, Loading)
-        flow.tick(1.0)
+        for _ in range(10):
+            flow.tick(0.1)
         self.assertIsInstance(flow.screen, Menu)
         self.assertEqual(len(flow.stack), 1)
 
