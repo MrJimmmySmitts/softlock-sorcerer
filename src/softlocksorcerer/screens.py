@@ -2,8 +2,8 @@
 
 The game opens on a black loading screen that takes its time (:data:`LOADING_SECONDS`,
 however little there is to load), then the title screen. Play and Quit show the player
-out; Settings opens the settings, where one day the way into the game will hide
-(``extra`` buttons on it). A real crash, one nobody planned, is logged and answered with
+out; Settings opens the settings, where the way into the real game hides
+(:mod:`softlocksorcerer.overdrive`). A real crash, one nobody planned, is logged and answered with
 :func:`recover`'s screen: never progress, only a way back to the title.
 """
 
@@ -15,12 +15,12 @@ from menukit.faults import Fault
 from menukit.flow import Flow
 from menukit.loading import Line, Loading, fitful
 from menukit.menu import Item, Menu
-from menukit.options import OptionsScreen
 from menukit.recovery import recovery
 from menukit.screen import Back, Push, Quit, Reset, Screen
 from settingskit.sheet import Settings
 
 from softlocksorcerer import words
+from softlocksorcerer.overdrive import SettingsScreen, Volumes
 
 LOADING_SECONDS = 4.5
 """How long the loading screen takes, for nothing."""
@@ -44,8 +44,8 @@ def loading(seed: int, note: str = "") -> Loading:
     return Loading(lines, LOADING_SECONDS, Back, pace=fitful(seed))
 
 
-def title(settings: Settings) -> Menu:
-    """Return the title screen: Play and Quit show you out, Settings opens ``settings``.
+def title(volumes: Volumes) -> Menu:
+    """Return the title screen: Play and Quit show you out, Settings opens the settings.
 
     Escape leaves too.
     """
@@ -53,19 +53,27 @@ def title(settings: Settings) -> Menu:
         words.TITLE,
         (
             Item(words.PLAY, Quit),
-            Item(words.SETTINGS, lambda: Push(settings_screen(settings))),
+            Item(words.SETTINGS, lambda: Push(settings_screen(volumes))),
             Item(words.QUIT, Quit),
         ),
         leave=Quit(),
     )
 
 
-def settings_screen(settings: Settings) -> OptionsScreen:
-    """Return the settings screen over ``settings`` (Back goes back)."""
-    return OptionsScreen(words.SETTINGS, settings, back_label=words.BACK)
+def settings_screen(volumes: Volumes) -> SettingsScreen:
+    """Return the settings screen over ``volumes`` (Back goes back)."""
+    return SettingsScreen(volumes, real_game)
 
 
-def recover(settings: Settings) -> Callable[[Fault], Screen]:
+def real_game() -> Menu:
+    """Return the screen for finding the real game: its Play shows you out, for now.
+
+    Escape goes back to the settings.
+    """
+    return Menu(words.FOUND, (Item(words.PLAY, Quit),), leave=Back())
+
+
+def recover(volumes: Volumes) -> Callable[[Fault], Screen]:
     """Return what makes the screen shown after a real crash: back to the title, or quit.
 
     A real crash is never progress: the way back is the title, afresh (every screen
@@ -74,7 +82,7 @@ def recover(settings: Settings) -> Callable[[Fault], Screen]:
 
     def screen(fault: Fault) -> Screen:
         items = (
-            Item(words.TO_TITLE, lambda: Reset(title(settings))),
+            Item(words.TO_TITLE, lambda: Reset(title(volumes))),
             Item(words.QUIT, Quit),
         )
         return recovery(fault, title=words.BROKEN, items=items)
@@ -92,8 +100,10 @@ def flow(
     """Return the game's flow: the loading screen over the title, which it goes back to.
 
     Every real crash goes to ``faulted`` (the crash log), and :func:`recover`'s screen
-    takes the broken one's place.
+    takes the broken one's place. Broken volumes last as long as the flow (and a crash's
+    way back to the title keeps them).
     """
-    made = Flow(title(settings), faulted=faulted, recover=recover(settings))
+    volumes = Volumes(settings)
+    made = Flow(title(volumes), faulted=faulted, recover=recover(volumes))
     made.apply(Push(loading(seed, note)))
     return made

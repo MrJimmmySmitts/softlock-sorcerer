@@ -10,10 +10,11 @@ offline-only: no accounts, servers or tracking.
 
 - `src/softlocksorcerer/`: the game. Everything but `desktop/` (Qt) is toolkit-free;
   `tests/test_layout.py` checks it.
-- The libraries are alloworld-kits' (`menukit`, `settingskit`, `sketchkit`, `savekit`),
-  pinned by tag. Code general enough for another game goes there, not here: a new kind
-  of screen belongs in menukit, a new kind of setting in settingskit. Don't write what
-  the kits (or a well-known library) already do.
+- The libraries are alloworld-kits' (`menukit`, `settingskit`, `glitchkit`,
+  `sketchkit`, `savekit`), pinned by tag. Code general enough for another game goes
+  there, not here: a new kind of screen belongs in menukit, a new kind of setting in
+  settingskit, a new kind of break in glitchkit. Don't write what the kits (or a
+  well-known library) already do.
 - The Sorcerer's words live in `words.py`, the colours in `palette.py`.
 
 ## Standards (as alloworld-kits and Number Go Up)

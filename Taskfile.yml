@@ -30,7 +30,7 @@ tasks:
     cmds:
       - >-
         {{.PYTHON}} -m pip install -e {{.KITS}}/sketchkit[qt] -e {{.KITS}}/savekit
-        -e {{.KITS}}/settingskit -e {{.KITS}}/menukit[qt]
+        -e {{.KITS}}/settingskit -e {{.KITS}}/menukit[qt] -e {{.KITS}}/glitchkit
       - "{{.PYTHON}} -m pip install -r requirements/tools.txt"
 
   fix:
