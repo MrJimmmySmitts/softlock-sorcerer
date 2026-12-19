@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "softlocksorcerer"
-version = "0.1.0"
+version = "0.2.0"
 description = "Softlock Sorcerer: a \"game\" that does not like you, on the desktop."
 readme = "README.md"
 requires-python = ">=3.11"
