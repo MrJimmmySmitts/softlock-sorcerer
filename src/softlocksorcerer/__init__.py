@@ -5,4 +5,4 @@ every button shows you out, and the settings (behind which, one day, the way in)
 Everything but ``desktop/`` is toolkit-free.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
