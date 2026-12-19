@@ -7,7 +7,8 @@ A "game" that does not like you. Free, for Windows and Linux: download it from t
 
 Early days: the front door only. A black loading screen that takes its time, then the
 title screen, where Play and Quit show you out and Settings opens the settings (theme,
-full screen, music and sound volumes), kept between runs.
+full screen, music and sound volumes), kept between runs. Somewhere in those settings,
+something gives way, if you're rough enough with it.
 
 ## Play
 
@@ -43,14 +44,16 @@ The tasks are in `Taskfile.yml` ([taskfile.dev](https://taskfile.dev)): `task --
 | --- | --- |
 | `screens` | The loading screen, the title, the settings screen, and the flow through them (menukit's; no toolkit, like everything but `desktop/`) |
 | `settings` | What the player can change (settingskit's sheet), and where it's kept |
+| `overdrive` | The first break, and the settings screen it happens on (spoilers: see docs/design.md) |
 | `palette` | Midnight (AlloWorld's Midnight and Gold) and Daylight |
 | `words` | Every word the Sorcerer says |
 | `desktop/` | The Qt window: menukit's, with the settings applied as they change |
 
 The libraries are from
 [alloworld-kits](https://github.com/MrJimmmySmitts/alloworld-kits): `menukit` (the
-screens and their window) and `settingskit` (the settings) are new with this game, on
-`sketchkit` and `savekit`. They're pinned by tag in `requirements/libs.txt`, by range in
+screens and their window), `settingskit` (the settings) and `glitchkit` (the breaks:
+numbers that overflow, a meter for button spam) are new with this game, on `sketchkit`
+and `savekit`. They're pinned by tag in `requirements/libs.txt`, by range in
 `pyproject.toml`.
 
 ## Licence

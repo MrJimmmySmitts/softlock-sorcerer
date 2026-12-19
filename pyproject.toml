@@ -16,7 +16,8 @@ dependencies = [
     "sketchkit>=0.4.3,<0.5",
     "savekit>=0.1.1,<0.2",
     "settingskit>=0.1.0,<0.2",
-    "menukit[qt]>=0.2.0,<0.3",  # the screens, and their Qt window (it brings PySide6)
+    "menukit[qt]>=0.3.0,<0.4",  # the screens, and their Qt window (it brings PySide6)
+    "glitchkit>=0.1.0,<0.2",  # the breaks: fixed-size numbers, the spam meter
 ]
 
 [project.gui-scripts]

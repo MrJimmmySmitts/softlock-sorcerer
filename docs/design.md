@@ -31,9 +31,26 @@ the mouse or the window can truly overload it: steps of time 0 to 0.25 seconds, 
 points off in infinity ignored. `tests/test_safety.py` throws 200 random storms of keys,
 clicks, floods, odd times and impossible points at the real game, and expects no fault.
 
+## The first break: the way in (spoilers)
+
+The real game is found in the settings (`overdrive.py`). The volumes stop at 0 and
+100 %, but hammer the key against a limit at 8 presses a second or more (glitchkit's
+`SpamMeter`, over the last second) and the volume breaks through, to -10 % or 110 %,
+and "...That wasn't supposed to happen." For 0.6 s after, that volume ignores its keys,
+so the spam that broke it doesn't carry it on. Past its limits a volume is an 8-bit
+number (glitchkit's `INT8`): stepped on past 120 % the music wraps round to -126 %
+("It went all the way round."). Brought back between 0 and 100 % it's mended ("Better.").
+At a limit the Sorcerer says so under the title ("That's as loud as it goes.").
+
+Sound effects below zero and music above 100 %, in the Midnight theme and full screen:
+the moment all four are true, "Congratulations, you found the real game" opens, with a
+Play button that, for now, shows you out. Escape goes back to the settings.
+
+Broken volumes last only while the game is open; `settings.json` only ever holds 0 to
+100 %. Holding a key down doesn't break through: only pressing it, fast, does.
+
 ## Next
 
-- **The way in**: the real start button, hidden in the settings (menukit's
-  `OptionsScreen` takes `extra` buttons for it), while Play keeps showing you out.
+- **The real game**, behind that Play button.
 - Music and sound effects (soundkit), at the settings' volumes.
 - The phone: a Flet back end for menukit (`menukit/flet/`), then the game's `mobile/`.

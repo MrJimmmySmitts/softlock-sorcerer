@@ -1,7 +1,8 @@
 # The libraries from alloworld-kits (github.com/MrJimmmySmitts/alloworld-kits), pinned by
 # tag: the one the game is tested on. To change a library and the game together,
 # `task setup:kits` installs them editable from a copy beside this repository.
-sketchkit[qt] @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.13.0#subdirectory=sketchkit
-savekit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.13.0#subdirectory=savekit
-settingskit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.13.0#subdirectory=settingskit
-menukit[qt] @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.13.0#subdirectory=menukit
+sketchkit[qt] @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.16.0#subdirectory=sketchkit
+savekit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.16.0#subdirectory=savekit
+settingskit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.16.0#subdirectory=settingskit
+menukit[qt] @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.16.0#subdirectory=menukit
+glitchkit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.16.0#subdirectory=glitchkit

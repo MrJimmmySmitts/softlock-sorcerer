@@ -11,6 +11,7 @@ from menukit.options import OptionsScreen
 from menukit.screen import Quit
 
 from softlocksorcerer import screens, words
+from softlocksorcerer.overdrive import Volumes
 from softlocksorcerer.settings import MUSIC, SHEET
 
 
@@ -46,7 +47,7 @@ class FlowTests(unittest.TestCase):
         self.assertEqual(len(flow.stack), 1)
 
     def test_play_and_quit_show_you_out(self) -> None:
-        menu = screens.title(SHEET.defaults())
+        menu = screens.title(Volumes(SHEET.defaults()))
         labels = [item.label for item in menu.items]
         self.assertEqual(labels, [words.PLAY, words.SETTINGS, words.QUIT])
         self.assertEqual((menu.items[0].act(), menu.items[2].act()), (Quit(), Quit()))
