@@ -6,6 +6,9 @@ version: "3"
 
 vars:
   PYTHON: '{{.PYTHON | default "python"}}'
+  # Heavy runs go through leashkit: one at a time on the whole computer, on a few of its
+  # processors, with nothing left running after. (On CI it only runs the command.)
+  LEASH: '{{.PYTHON}} -m leashkit --'
 
 env:
   PYTHONUTF8: "1"
@@ -76,12 +79,12 @@ tasks:
   test:
     desc: Every test
     cmds:
-      - "{{.PYTHON}} -m pytest -q -p no:cacheprovider tests {{.CLI_ARGS}}"
+      - "{{.LEASH}} {{.PYTHON}} -m pytest -q -p no:cacheprovider tests {{.CLI_ARGS}}"
 
   cov:
     desc: The tests, with branch coverage (fails below pyproject.toml's minimum)
     cmds:
-      - "{{.PYTHON}} -m coverage run -m pytest -q -p no:cacheprovider tests"
+      - "{{.LEASH}} {{.PYTHON}} -m coverage run -m pytest -q -p no:cacheprovider tests"
       - "{{.PYTHON}} -m coverage report"
 
   check:
