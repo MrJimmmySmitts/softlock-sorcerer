@@ -38,6 +38,14 @@ offline-only: no accounts, servers or tracking.
   Update (`0.12.3` to `0.12.4`). Each part goes up to 99. A release bumps `pyproject.toml` and
   `softlocksorcerer.__version__` together; push the tag only when asked.
 
+## Heavy runs
+
+Tests, coverage, scene recordings and anything else heavy run through their task, or
+`python -m leashkit -- <command>` for what the tasks don't cover: never on their own, never
+several side by side. It gives them their turn (one heavy run at a time on the whole
+computer), 4 processors, 8 GB and 30 minutes, and closes whatever they leave. Exit code 75
+means it didn't run (no turn, or little memory free): try later, don't go round it.
+
 ## Commits
 
 One sensible commit per piece of work: a short summary line, then what changed and why.

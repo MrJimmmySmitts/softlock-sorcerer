@@ -1,6 +1,7 @@
 # Everything to work on Softlock Sorcerer: the app (editable), the libraries, and the tools.
 -r app.txt
 -e .
+leashkit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.76.0#subdirectory=leashkit
 pytest==9.0.3
 coverage==7.18.0
 ruff==0.17.6
