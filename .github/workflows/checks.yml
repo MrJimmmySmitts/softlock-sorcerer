@@ -1,14 +1,10 @@
-# The checks on every push to main and every pull request, as tasks (Taskfile.yml), the
-# same here as on your own computer; again every Monday, for new vulnerabilities.
-# Windows runs only on Mondays and by hand (Actions, Checks, Run workflow).
+# The checks, as tasks (Taskfile.yml), the same here as on your own computer. They run there:
+# `task check` before every commit, `task cves` when a package is added or upgraded. Nothing
+# starts them here but a person, before a release (Actions, Checks, Run workflow), on Linux
+# and Windows, with the known vulnerabilities.
 name: Checks
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-  schedule:
-    - cron: "53 6 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -28,11 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Windows on Mondays and by hand only: its minutes cost the most of a private
-        # repository's allowance, and `task check` runs on Windows before every commit.
-        os: >-
-          ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
-          && fromJSON('["ubuntu-latest", "windows-latest"]') || fromJSON('["ubuntu-latest"]') }}
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
