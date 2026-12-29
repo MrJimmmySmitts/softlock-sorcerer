@@ -1,7 +1,7 @@
 # Softlock Sorcerer's tasks (https://taskfile.dev): `task --list` shows them all.
 #
-# The everyday loop: `task fix`, then `task check` before every commit. CI runs the same
-# tasks. Arguments after `--` go to the tool: `task test -- -k loading`.
+# The everyday loop: `task fix`, then `task check` before every commit. A run by hand on
+# GitHub, before a release, runs the same tasks. Arguments after `--` go to the tool: `task test -- -k loading`.
 version: "3"
 
 vars:
