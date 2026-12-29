@@ -1,0 +1,27 @@
+# Lets this run's git, and so pip, read AlloWorld's private repositories: the libraries and
+# games requirements/ pins with git+https. A run's own token reads only its own repository.
+#
+# The secret ALLOWORLD_READ_TOKEN is a fine-grained personal access token that can only read
+# their contents. Without it (none saved, or a pull request from a fork) this does nothing,
+# which is enough while they are public. Use it after checkout and before pip.
+name: Private repositories
+description: Lets git and pip read AlloWorld's private repositories
+inputs:
+  token:
+    description: The ALLOWORLD_READ_TOKEN secret, which may be empty
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        TOKEN: ${{ inputs.token }}
+      run: |
+        if [ -z "$TOKEN" ]; then
+          echo "No ALLOWORLD_READ_TOKEN: only public repositories can be read."
+          exit 0
+        fi
+        git config --global \
+          url."https://x-access-token:${TOKEN}@github.com/MrJimmmySmitts/".insteadOf \
+          "https://github.com/MrJimmmySmitts/"
