@@ -4,7 +4,12 @@
 #   a draft release with notes from the commits. Check it, then publish it: the site's
 #   download links follow the latest published release.
 # - Run it by hand (Actions, Release, Run workflow) to try the builds without a release:
-#   the files are kept as the run's artifacts instead.
+#   they go in a draft called a trial build. Delete it when you're done.
+#
+# Each build goes straight into the draft, never through the run's artifacts: those share
+# 500 MB a month between every private repository, and a release's files don't count there.
+# The draft is called unfinished until every build is in it. Nothing is cached, as what a
+# tag's run keeps can't be read by another tag's.
 name: Release
 
 on:
@@ -19,8 +24,45 @@ env:
   PYTHONUTF8: "1"
 
 jobs:
+  draft:
+    name: Open a draft release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.open.outputs.tag }}
+      title: ${{ steps.open.outputs.title }}
+    steps:
+      - name: Open the draft
+        id: open
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            tag="$GITHUB_REF_NAME"
+            title="Softlock Sorcerer ${tag#v}"
+            about=(--verify-tag --generate-notes)
+          else
+            tag="trial-$GITHUB_RUN_NUMBER"
+            title="Softlock Sorcerer, trial build $GITHUB_RUN_NUMBER"
+            about=(--target "$GITHUB_SHA" --notes "Only to try: delete it when you're done.")
+          fi
+          draft=$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null || true)
+          if [ "$draft" = false ]; then
+            echo "::error::$tag is published already, so its files stay as they are."
+            exit 1
+          elif [ -z "$draft" ]; then
+            gh release create "$tag" --draft --title "$title (unfinished)" "${about[@]}"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "title=$title" >> "$GITHUB_OUTPUT"
+
   desktop:
     name: Desktop (${{ matrix.name }})
+    needs: draft
+    permissions:
+      contents: write  # (to put its files in the draft)
     strategy:
       fail-fast: false
       matrix:
@@ -33,11 +75,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false  # (the builds needn't push)
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-          cache: pip
-          cache-dependency-path: requirements/*.txt
       - if: runner.os == 'Linux'
         run: sh tools/install_linux_qt_libs.sh
       - uses: ./.github/actions/private-repos
@@ -45,33 +87,38 @@ jobs:
           token: ${{ secrets.ALLOWORLD_READ_TOKEN }}
       - run: python -m pip install -r requirements/build-desktop.txt
       - run: python tools/build_desktop.py
-      - uses: actions/upload-artifact@v5
-        with:
-          name: desktop-${{ matrix.os }}
-          path: |
-            dist/*.zip
-            dist/*.tar.gz
-          if-no-files-found: error
-          retention-days: 1
+      - name: Add the files to the draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.draft.outputs.tag }}
+        run: |
+          shopt -s nullglob
+          files=(dist/*.zip dist/*.tar.gz)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "::error::The build left no files."
+            exit 1
+          fi
+          gh release upload "$TAG" "${files[@]}" --clobber
 
-  release:
-    name: Draft the release
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [desktop]
+  finish:
+    name: Finish the draft
+    needs: [draft, desktop]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v6
-        with:
-          path: dist
-          merge-multiple: true
-      - name: Make the draft release
+      - name: Add the files' checksums, and call it finished
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.draft.outputs.tag }}
+          TITLE: ${{ needs.draft.outputs.title }}
         run: |
+          gh release download "$TAG" --dir dist
+          rm -f dist/SHA256SUMS.txt
           ls -l dist
           (cd dist && sha256sum * > SHA256SUMS.txt)
-          gh release create "$TAG" dist/* --repo "${{ github.repository }}" --draft \
-            --verify-tag --generate-notes --title "Softlock Sorcerer ${TAG#v}"
+          gh release upload "$TAG" dist/SHA256SUMS.txt --clobber
+          gh release edit "$TAG" --title "$TITLE"
