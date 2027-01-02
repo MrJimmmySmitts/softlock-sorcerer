@@ -59,7 +59,7 @@ A rule, check or fix here that would suit the other projects goes into all of th
 
 Tests, coverage, scene recordings and anything else heavy run through their task, or
 `python -m leashkit -- <command>` for what the tasks don't cover: never on their own, never
-several side by side. It gives them their turn (one heavy run at a time on the whole
+several side by side. It gives them their turn (a few heavy runs at a time on the whole
 computer), 4 processors, 8 GB and 30 minutes, and closes whatever they leave. Exit code 75
 means it didn't run (no turn, or little memory free): try later, don't go round it.
 

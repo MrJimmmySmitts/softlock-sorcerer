@@ -6,7 +6,7 @@ version: "3"
 
 vars:
   PYTHON: '{{.PYTHON | default "python"}}'
-  # Heavy runs go through leashkit: one at a time on the whole computer, on a few of its
+  # Heavy runs go through leashkit: a few at a time on the whole computer, on a few of its
   # processors, with nothing left running after. (On CI it only runs the command.)
   LEASH: '{{.PYTHON}} -m leashkit --'
 
