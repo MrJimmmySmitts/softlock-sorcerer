@@ -1,7 +1,7 @@
 # The tools alone, for working against the libraries installed editable (task setup:kits).
 -e .
 PySide6-Essentials>=6.8
-leashkit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.76.0#subdirectory=leashkit
+leashkit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.99.0#subdirectory=leashkit
 pytest==9.0.3
 coverage==7.18.0
 ruff==0.17.6
