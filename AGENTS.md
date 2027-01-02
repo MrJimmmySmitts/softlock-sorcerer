@@ -20,6 +20,12 @@ offline-only: no accounts, servers or tracking.
 ## Standards (as alloworld-kits and Number Go Up)
 
 - **One module per concern**, under about 400 lines.
+- **A file shows only what something else uses.** The rest starts with `_`, and `task check`
+  refuses a public name only its own file needs (`task names`; `python -m auditkit.names --fix`
+  puts it right). What only other projects use is listed in `pyproject.toml`, under
+  `[tool.auditkit]`; any other reason goes on the name's line: `# public - the page lists it`.
+  Words that belong together are a `StrEnum`, and a name several files have is reached through
+  its module (`limits.MOST`).
 - **Style**: PEP 8 at 99 columns, Google-style docstrings on every public module, class
   and function. Run `task fix`, then `task check` before every commit: lint, types (the
   tests too), dead code (vulture, with a checked allow-list), dependencies, bandit, and
@@ -37,6 +43,17 @@ offline-only: no accounts, servers or tracking.
   resets the Minor (`0.12.3` to `0.13.0`); fixes, tuning and small changes bump the Minor
   Update (`0.12.3` to `0.12.4`). Each part goes up to 99. A release bumps `pyproject.toml` and
   `softlocksorcerer.__version__` together; push the tag only when asked.
+
+## The same in every AlloWorld project
+
+A rule, check or fix here that would suit the other projects goes into all of them at once.
+
+- **Known vulnerabilities**: `task cves` whenever a package is added or upgraded, and before a
+  release. A finding is fixed by moving the pin to the fixed version, at once.
+- **Data from outside is hostile until checked**, and nothing secret is ever in the repository.
+- **Git's hooks** (`.githooks/`, turned on by `task setup`): every commit is linted and
+  type-checked first, and nothing is pushed straight to `main`. Work goes on a branch and
+  reaches `main` by a pull request. Never go round them.
 
 ## Heavy runs
 

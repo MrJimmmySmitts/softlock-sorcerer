@@ -5,7 +5,7 @@ But hammer the key against a limit fast enough (glitchkit's :class:`SpamMeter`, 
 :data:`SPAM_NEED` presses a second) and the volume breaks through it. Past its limits a
 volume is an 8-bit number (glitchkit's ``INT8``): push the music too high and it wraps
 round to quiet, below zero. Brought back between 0 and 100 %, it's mended. Just after
-breaking through, a volume ignores its keys for :data:`STUNNED` seconds, so the spam
+breaking through, a volume ignores its keys for :data:`_STUNNED` seconds, so the spam
 that broke it doesn't carry it on round.
 
 The broken volumes last as long as the game is open (:class:`Volumes`). Sound effects
@@ -32,9 +32,9 @@ from softlocksorcerer.settings import FULL_SCREEN, MUSIC, SOUNDS, THEME
 
 SPAM_NEED = 8.0
 """Presses a second against a volume's limit that break it."""
-STUNNED = 0.6
+_STUNNED = 0.6
 """Seconds a volume ignores its keys after breaking through."""
-BREAKABLE = (MUSIC, SOUNDS)
+_BREAKABLE = (MUSIC, SOUNDS)
 """The settings that can be pushed past their limits."""
 
 
@@ -56,7 +56,7 @@ class Volumes:
         self.clock = 0.0
         self._stunned: dict[str, float] = {}
         self._meters = {
-            (key, way): SpamMeter(need=SPAM_NEED) for key in BREAKABLE for way in (-1, 1)
+            (key, way): SpamMeter(need=SPAM_NEED) for key in _BREAKABLE for way in (-1, 1)
         }
 
     def _option(self, key: str) -> Steps:
@@ -107,7 +107,7 @@ class Volumes:
                 if key not in self.broken and int(self.settings[key]) == limit:
                     self.broken[key] = INT8.of(limit + way * option.every)
                     self.said = words.BROKE_THROUGH
-                    self._stunned[key] = self.clock + STUNNED
+                    self._stunned[key] = self.clock + _STUNNED
 
     def found(self) -> bool:
         """Return whether the way to the real game is open.
@@ -140,7 +140,7 @@ class SettingsScreen(OptionsScreen):
     def step(self, key: str, by: int) -> Move | None:
         """Step a setting; the volumes through :class:`Volumes`."""
         was = self.volumes.found()
-        if key in BREAKABLE:
+        if key in _BREAKABLE:
             self.volumes.step(key, by)
         else:
             super().step(key, by)
@@ -149,7 +149,7 @@ class SettingsScreen(OptionsScreen):
 
     def shown(self, key: str) -> str:
         """Return a setting in words; the volumes as the player has them."""
-        return self.volumes.shown(key) if key in BREAKABLE else super().shown(key)
+        return self.volumes.shown(key) if key in _BREAKABLE else super().shown(key)
 
     def tick(self, seconds: float) -> Move | None:
         """Let the volumes hear time pass (it's how they break)."""

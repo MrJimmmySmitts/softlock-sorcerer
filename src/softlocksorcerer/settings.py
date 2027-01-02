@@ -34,16 +34,16 @@ SHEET = Sheet(
 """What the player can change."""
 
 
-def save_dir() -> Path:
+def _save_dir() -> Path:
     """Return the folder the game keeps its files in."""
     return place.save_dir("SOFTLOCK_HOME", "SoftlockSorcerer", "softlock-sorcerer")
 
 
 def settings_path() -> Path:
     """Return the file the settings are kept in."""
-    return save_dir() / NAME
+    return _save_dir() / NAME
 
 
 def crash_log_path() -> Path:
     """Return the file real crashes are logged in (menukit's), beside the settings."""
-    return save_dir() / faults.NAME
+    return _save_dir() / faults.NAME

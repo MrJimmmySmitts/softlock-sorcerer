@@ -25,6 +25,12 @@ tasks:
     desc: Install the game editable, the libraries at their pinned tag, and the tools
     cmds:
       - "{{.PYTHON}} -m pip install -r requirements/dev.txt"
+      - task: setup:hooks
+
+  setup:hooks:
+    desc: Use the repository's git hooks (.githooks/), so every commit is linted and type-checked first
+    cmds:
+      - git config core.hooksPath .githooks
 
   setup:kits:
     desc: Install the libraries editable from alloworld-kits beside this repository, to change both
@@ -54,6 +60,11 @@ tasks:
     cmds:
       - "{{.PYTHON}} -m mypy"
 
+  names:
+    desc: A file shows only what something else uses (auditkit)
+    cmds:
+      - "{{.PYTHON}} -m auditkit.names"
+
   dead:
     desc: Code nothing uses (vulture), less its checked allow-list
     cmds:
@@ -72,9 +83,9 @@ tasks:
         --severity-level medium --confidence-level medium
 
   cves:
-    desc: Known vulnerabilities (CVEs) in the pinned packages (pip-audit; online)
+    desc: Known vulnerabilities (CVEs) in the public packages it uses (auditkit; online)
     cmds:
-      - "{{.PYTHON}} -m pip_audit --progress-spinner off -r requirements/app.txt"
+      - "{{.PYTHON}} -m auditkit requirements/app.txt"
 
   test:
     desc: Every test
@@ -88,10 +99,11 @@ tasks:
       - "{{.PYTHON}} -m coverage report"
 
   check:
-    desc: Before every commit - lint, types, dead code, dependencies, bandit, then the tests
+    desc: Before every commit - lint, types, names, dead code, dependencies, bandit, then the tests
     cmds:
       - task: lint
       - task: types
+      - task: names
       - task: dead
       - task: deps
       - task: bandit
