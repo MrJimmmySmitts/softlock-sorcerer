@@ -44,6 +44,17 @@ offline-only: no accounts, servers or tracking.
   Update (`0.12.3` to `0.12.4`). Each part goes up to 99. A release bumps `pyproject.toml` and
   `softlocksorcerer.__version__` together; push the tag only when asked.
 
+## The same in every AlloWorld project
+
+A rule, check or fix here that would suit the other projects goes into all of them at once.
+
+- **Known vulnerabilities**: `task cves` whenever a package is added or upgraded, and before a
+  release. A finding is fixed by moving the pin to the fixed version, at once.
+- **Data from outside is hostile until checked**, and nothing secret is ever in the repository.
+- **Git's hooks** (`.githooks/`, turned on by `task setup`): every commit is linted and
+  type-checked first, and nothing is pushed straight to `main`. Work goes on a branch and
+  reaches `main` by a pull request. Never go round them.
+
 ## Heavy runs
 
 Tests, coverage, scene recordings and anything else heavy run through their task, or

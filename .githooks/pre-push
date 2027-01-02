@@ -1,0 +1,10 @@
+#!/bin/sh
+# Nothing is pushed straight to main, nor deletes it: work reaches it by a pull request.
+# GitHub's free plan enforces that only on public repositories, and this one is private.
+# git gives one line for each thing pushed: local name, local commit, remote name, remote commit.
+while read -r _ _ remote _; do
+    if [ "$remote" = "refs/heads/main" ]; then
+        echo "Not pushed: main takes changes by a pull request. Push a branch instead." >&2
+        exit 1
+    fi
+done

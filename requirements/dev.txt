@@ -2,6 +2,7 @@
 -r app.txt
 -e .
 leashkit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.76.0#subdirectory=leashkit
+auditkit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.98.0#subdirectory=auditkit
 pytest==9.0.3
 coverage==7.18.0
 ruff==0.17.6

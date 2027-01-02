@@ -25,6 +25,12 @@ tasks:
     desc: Install the game editable, the libraries at their pinned tag, and the tools
     cmds:
       - "{{.PYTHON}} -m pip install -r requirements/dev.txt"
+      - task: setup:hooks
+
+  setup:hooks:
+    desc: Use the repository's git hooks (.githooks/), so every commit is linted and type-checked first
+    cmds:
+      - git config core.hooksPath .githooks
 
   setup:kits:
     desc: Install the libraries editable from alloworld-kits beside this repository, to change both
@@ -77,9 +83,9 @@ tasks:
         --severity-level medium --confidence-level medium
 
   cves:
-    desc: Known vulnerabilities (CVEs) in the pinned packages (pip-audit; online)
+    desc: Known vulnerabilities (CVEs) in the public packages it uses (auditkit; online)
     cmds:
-      - "{{.PYTHON}} -m pip_audit --progress-spinner off -r requirements/app.txt"
+      - "{{.PYTHON}} -m auditkit requirements/app.txt"
 
   test:
     desc: Every test
