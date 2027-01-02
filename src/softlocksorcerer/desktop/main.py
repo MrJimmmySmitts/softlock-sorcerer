@@ -25,10 +25,10 @@ from softlocksorcerer.settings import (
     settings_path,
 )
 
-SIZE = (1280, 720)
+_SIZE = (1280, 720)
 
 
-def options(arguments: list[str]) -> argparse.Namespace:
+def _options(arguments: list[str]) -> argparse.Namespace:
     """Return the options in ``arguments``: ``--seed N``."""
     parser = argparse.ArgumentParser(prog="softlocksorcerer", description=words.TITLE)
     parser.add_argument("--seed", type=int, default=None, help="how the loading bar lurches")
@@ -45,7 +45,7 @@ def apply(window: FlowWindow, settings: Settings, key: str) -> None:
 
 def main(arguments: list[str] | None = None) -> int:
     """Open the window and run until the Sorcerer sees you out; return the exit status."""
-    chosen = options(sys.argv[1:] if arguments is None else arguments)
+    chosen = _options(sys.argv[1:] if arguments is None else arguments)
     windows: list[FlowWindow] = []
 
     def changed(key: str) -> None:
@@ -58,7 +58,7 @@ def main(arguments: list[str] | None = None) -> int:
     def make() -> FlowWindow:
         log = FaultLog(crash_log_path())
         flow = screens.flow(settings, seed, note=why, faulted=log)
-        windows.append(FlowWindow(words.TITLE, flow, THEMES[str(settings[THEME])], SIZE))
+        windows.append(FlowWindow(words.TITLE, flow, THEMES[str(settings[THEME])], _SIZE))
         return windows[-1]
 
     return run(words.TITLE, make, full_screen=bool(settings[FULL_SCREEN]))

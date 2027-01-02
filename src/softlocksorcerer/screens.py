@@ -4,7 +4,7 @@ The game opens on a black loading screen that takes its time (:data:`LOADING_SEC
 however little there is to load), then the title screen. Play and Quit show the player
 out; Settings opens the settings, where the way into the real game hides
 (:mod:`softlocksorcerer.overdrive`). A real crash, one nobody planned, is logged and answered with
-:func:`recover`'s screen: never progress, only a way back to the title.
+:func:`_recover`'s screen: never progress, only a way back to the title.
 """
 
 from __future__ import annotations
@@ -24,9 +24,9 @@ from softlocksorcerer.overdrive import SettingsScreen, Volumes
 
 LOADING_SECONDS = 4.5
 """How long the loading screen takes, for nothing."""
-LEAVE_COLOUR = "#B3AC9F"
+_LEAVE_COLOUR = "#B3AC9F"
 """The Sorcerer's request, a little quieter than the heading."""
-NOTE_COLOUR = "#6B665C"
+_NOTE_COLOUR = "#6B665C"
 
 
 def loading(seed: int, note: str = "") -> Loading:
@@ -37,10 +37,10 @@ def loading(seed: int, note: str = "") -> Loading:
     """
     lines: tuple[Line, ...] = (
         Line(words.LOADING, 110, "#FFFFFF", bold=True),
-        Line(words.LEAVE, 40, LEAVE_COLOUR),
+        Line(words.LEAVE, 40, _LEAVE_COLOUR),
     )
     if note:
-        lines += (Line(note, 24, NOTE_COLOUR),)
+        lines += (Line(note, 24, _NOTE_COLOUR),)
     return Loading(lines, LOADING_SECONDS, Back, pace=fitful(seed))
 
 
@@ -73,7 +73,7 @@ def real_game() -> Menu:
     return Menu(words.FOUND, (Item(words.PLAY, Quit),), leave=Back())
 
 
-def recover(volumes: Volumes) -> Callable[[Fault], Screen]:
+def _recover(volumes: Volumes) -> Callable[[Fault], Screen]:
     """Return what makes the screen shown after a real crash: back to the title, or quit.
 
     A real crash is never progress: the way back is the title, afresh (every screen
@@ -99,11 +99,11 @@ def flow(
 ) -> Flow:
     """Return the game's flow: the loading screen over the title, which it goes back to.
 
-    Every real crash goes to ``faulted`` (the crash log), and :func:`recover`'s screen
+    Every real crash goes to ``faulted`` (the crash log), and :func:`_recover`'s screen
     takes the broken one's place. Broken volumes last as long as the flow (and a crash's
     way back to the title keeps them).
     """
     volumes = Volumes(settings)
-    made = Flow(title(volumes), faulted=faulted, recover=recover(volumes))
+    made = Flow(title(volumes), faulted=faulted, recover=_recover(volumes))
     made.apply(Push(loading(seed, note)))
     return made

@@ -20,6 +20,12 @@ offline-only: no accounts, servers or tracking.
 ## Standards (as alloworld-kits and Number Go Up)
 
 - **One module per concern**, under about 400 lines.
+- **A file shows only what something else uses.** The rest starts with `_`, and `task check`
+  refuses a public name only its own file needs (`task names`; `python -m auditkit.names --fix`
+  puts it right). What only other projects use is listed in `pyproject.toml`, under
+  `[tool.auditkit]`; any other reason goes on the name's line: `# public - the page lists it`.
+  Words that belong together are a `StrEnum`, and a name several files have is reached through
+  its module (`limits.MOST`).
 - **Style**: PEP 8 at 99 columns, Google-style docstrings on every public module, class
   and function. Run `task fix`, then `task check` before every commit: lint, types (the
   tests too), dead code (vulture, with a checked allow-list), dependencies, bandit, and

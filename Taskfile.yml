@@ -54,6 +54,11 @@ tasks:
     cmds:
       - "{{.PYTHON}} -m mypy"
 
+  names:
+    desc: A file shows only what something else uses (auditkit)
+    cmds:
+      - "{{.PYTHON}} -m auditkit.names"
+
   dead:
     desc: Code nothing uses (vulture), less its checked allow-list
     cmds:
@@ -88,10 +93,11 @@ tasks:
       - "{{.PYTHON}} -m coverage report"
 
   check:
-    desc: Before every commit - lint, types, dead code, dependencies, bandit, then the tests
+    desc: Before every commit - lint, types, names, dead code, dependencies, bandit, then the tests
     cmds:
       - task: lint
       - task: types
+      - task: names
       - task: dead
       - task: deps
       - task: bandit
